@@ -45,3 +45,35 @@ test_that("inactive handlers do not write on close", {
   h$close()
   expect_false(file.exists(path))
 })
+
+test_that("delayed handlers write single entries by default", {
+  path <- withr::local_tempfile(fileext = ".log")
+  BulkSpy <- R6::R6Class(
+    "BulkSpy",
+    inherit = LogHandler,
+    public = list(
+      bulk_calls = 0L,
+      bulk_writer = function(entries) {
+        self$bulk_calls <- self$bulk_calls + 1L
+        super$bulk_writer(entries)
+      }
+    )
+  )
+  h <- BulkSpy$new("single", path = path, delay = TRUE)
+  expect_false(h$bulk)
+  h$process(wolf_entry(name = "n", message = "a", type = "info"))
+  h$process(wolf_entry(name = "n", message = "b", type = "info"))
+  h$close()
+  expect_length(readLines(path), 2L)
+  expect_identical(h$bulk_calls, 0L)
+})
+
+test_that("bulk = TRUE flushes delayed entries with bulk_writer", {
+  path <- withr::local_tempfile(fileext = ".log")
+  h <- LogHandler$new("bulk", path = path, delay = TRUE, bulk = TRUE)
+  expect_true(h$bulk)
+  h$process(wolf_entry(name = "n", message = "a", type = "info"))
+  h$process(wolf_entry(name = "n", message = "b", type = "info"))
+  h$close()
+  expect_length(readLines(path), 2L)
+})

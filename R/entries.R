@@ -33,7 +33,15 @@ wolf_entry <- function(
     expr = expr,
     condition = condition
   )
-  x$id <- md5(x)
+  # hash scalar fields only; serializing `frame` is slow and copies environments
+  x$id <- md5(list(
+    time = format(time, "%Y-%m-%d %H:%M:%OS6"),
+    type = as.character(x$type),
+    name = name,
+    message = message,
+    expr = format(expr %||% NA),
+    condition = condition
+  ))
   class(x) <- c("wolf_entry", "list")
   x
 }

@@ -43,6 +43,7 @@ YamlHandler <- R6::R6Class(
     finalize = function() {
       if (self$active) {
         # save over all entries
+        # overwrites the file, so all entries must be written at once
         self$bulk_writer(private$entries_)
       }
     }

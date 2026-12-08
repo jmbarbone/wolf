@@ -17,6 +17,27 @@ test_that("wolf_entry() id depends on content", {
   expect_false(identical(e1$id, e2$id))
 })
 
+test_that("wolf_entry() id is stable for identical inputs", {
+  t <- as.POSIXct("2026-01-01 00:00:00", tz = "UTC")
+  e1 <- wolf_entry(name = "a", message = "x", time = t, type = "info")
+  e2 <- wolf_entry(name = "a", message = "x", time = t, type = "info")
+  expect_identical(e1$id, e2$id)
+})
+
+test_that("wolf_entry() id differs when only the message differs", {
+  t <- as.POSIXct("2026-01-01 00:00:00", tz = "UTC")
+  e1 <- wolf_entry(name = "a", message = "x", time = t, type = "info")
+  e2 <- wolf_entry(name = "a", message = "z", time = t, type = "info")
+  expect_false(identical(e1$id, e2$id))
+})
+
+test_that("wolf_entry() id does not depend on frame", {
+  t <- as.POSIXct("2026-01-01 00:00:00", tz = "UTC")
+  e1 <- wolf_entry(name = "a", message = "x", time = t, frame = new.env())
+  e2 <- wolf_entry(name = "a", message = "x", time = t, frame = new.env())
+  expect_identical(e1$id, e2$id)
+})
+
 test_that("wolf_entry() ids differ across types", {
   t <- as.POSIXct("2026-01-01", tz = "UTC")
   a <- wolf_entry(name = "a", message = "m", time = t, type = "info")

@@ -51,13 +51,19 @@ WolfHandler <- R6::R6Class(
     #' can be toggled on/off during processing as needed
     delay = FALSE,
 
+    #' @field bulk Whether delayed entries are flushed with `$bulk_writer()`
+    #'   (`TRUE`) or one at a time with `$single_writer()` (`FALSE`, default)
+    bulk = FALSE,
+
     #' @param name name identifier
     #' @param ... Additional arguments (not used)
     #' @param delay Whether entries should be written immediately or not.
+    #' @param bulk Whether delayed entries are flushed with `$bulk_writer()`.
     #' @description Initialized object
-    initialize = function(name, ..., delay = FALSE) {
+    initialize = function(name, ..., delay = FALSE, bulk = FALSE) {
       self$name <- name
       self$delay <- delay
+      self$bulk <- bulk
       private$validate()
       self
     },
@@ -153,7 +159,13 @@ WolfHandler <- R6::R6Class(
 
     write_delayed = function() {
       if (!is.null(private$queue_)) {
-        self$bulk_writer(private$queue_)
+        if (self$bulk) {
+          self$bulk_writer(private$queue_)
+        } else {
+          for (entry in private$queue_) {
+            self$single_writer(entry)
+          }
+        }
         private$queue_ <- NULL
       }
     },
