@@ -5,6 +5,7 @@
 
 <!-- badges: start -->
 
+[![R-CMD-check](https://github.com/jmbarbone/wolf/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/jmbarbone/wolf/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
 The goal of wolf is to generate simple and flexible logging for **R**.
@@ -32,9 +33,9 @@ library(wolf)
 w <- wolf("readme")
 w$add_handler("stdout")
 w$info("Hello, wolf!")
-#> 2026-08-30 21:06:39 [info] (readme) Hello, wolf!
+#> 2026-12-08 00:00:00 [info] (readme) Hello, wolf!
 w$debug("This is a debug message.")
-#> 2026-08-30 21:06:39 [debug] (readme) This is a debug message.
+#> 2026-12-08 00:00:00 [debug] (readme) This is a debug message.
 ```
 
 The `Wolf` class also has a `$log()` method, which accepts an expression
@@ -50,10 +51,12 @@ hello <- function() {
 }
 
 w$log(hello())
-#> 2026-08-30 21:06:39 [info] (readme) I'm inside a function
+#> 2026-12-08 00:00:00 [info] (readme) I'm inside a function
+#> I'm inside a function
+#> NULL
 # NOTE: try() doesn't signal a condition
 try(w$log(df$column))
-#> 2026-08-30 21:06:39 [error] (readme) object of type 'closure' is not subsettableError : object of type 'closure' is not subsettable
+#> 2026-12-08 00:00:00 [error] (readme) object of type 'closure' is not subsettableError in df$column : object of type 'closure' is not subsettable
 ```
 
 ## Other logging packages
