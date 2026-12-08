@@ -141,7 +141,7 @@ test_that("wolf() adds the default handler when .default = TRUE", {
 
 test_that("level setter validates against allowed values", {
   w <- wolf("lv", path = tempdir(), .default = FALSE)
-  expect_error(w$level <- "trace")
+  expect_error(w$level <- "trace", class = "fuj::match_arg_error")
 })
 
 test_that("add_handler() rejects unknown built-in shorthand names", {

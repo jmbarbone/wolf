@@ -11,7 +11,10 @@ test_that("LogHandler writes formatted entries to a file", {
 })
 
 test_that("LogHandler format argument is validated", {
-  expect_error(LogHandler$new("bad", path = tempfile(), format = "xml"))
+  expect_error(
+    LogHandler$new("bad", path = tempfile(), format = "xml"),
+    class = "fuj::match_arg_error"
+  )
 })
 
 test_that("FileHandler overwrites an existing file by default", {
@@ -102,7 +105,7 @@ test_that("TsvHandler and Tsv2Handler use tab and pipe separators", {
 })
 
 test_that("modify_opts() rejects unknown options", {
-  expect_error(modify_opts(not_an_option = 1), "Invalid table option")
+  expect_error(modify_opts(not_an_option = 1), class = "value_error")
 })
 
 test_that("JsonlHandler writes one JSON object per line and reads them back", {
@@ -139,7 +142,10 @@ test_that("DcfHandler writes and reads back a DCF record", {
 })
 
 test_that("ConnectionHandler requires a connection", {
-  expect_error(ConnectionHandler$new("bad", connection = "not a connection"))
+  expect_error(
+    ConnectionHandler$new("bad", connection = "not a connection"),
+    class = "class_error"
+  )
 })
 
 test_that("ConnectionHandler writes formatted entries to a connection", {
@@ -166,7 +172,7 @@ test_that("add_handler() accepts character shorthand for built-in handlers", {
 
 test_that("add_handler() errors on unnamed R6 generators", {
   w <- wolf("unnamed", path = tempdir(), .default = FALSE)
-  expect_error(w$add_handler(StdoutHandler))
+  expect_error(w$add_handler(StdoutHandler), class = "input_error")
 })
 
 test_that("add_handler() removes duplicate names", {

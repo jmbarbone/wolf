@@ -16,7 +16,10 @@ test_that("wolf_entry() id depends on content", {
 })
 
 test_that("wolf_entry() rejects invalid types", {
-  expect_error(wolf_entry(name = "a", message = "x", type = "nope"))
+  expect_error(
+    wolf_entry(name = "a", message = "x", type = "nope"),
+    class = "fuj::match_arg_error"
+  )
 })
 
 test_that("format.wolf_entry() partial method includes time, type, name, message", {
@@ -50,7 +53,7 @@ test_that("Wolf level validates input and sets the active levels", {
   expect_identical(w$level, "debug")
   w$level <- "warn"
   expect_identical(w$level, "warn")
-  expect_error(w$level <- "loud")
+  expect_error(w$level <- "loud", class = "fuj::match_arg_error")
 })
 
 test_that("Wolf handlers are read-only", {
