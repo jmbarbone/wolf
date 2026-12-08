@@ -34,11 +34,13 @@ Collate:
     'wolf-package.R'
     'wolf.R'
 Suggests: 
+    DBI,
     jsonlite,
     knitr,
     rmarkdown,
-    withr,
+    RSQLite,
     testthat (>= 3.0.0),
+    withr,
     yaml,
     yaml12
 VignetteBuilder: knitr
