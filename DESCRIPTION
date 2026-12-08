@@ -37,6 +37,7 @@ Suggests:
     jsonlite,
     knitr,
     rmarkdown,
+    withr,
     testthat (>= 3.0.0),
     yaml,
     yaml12

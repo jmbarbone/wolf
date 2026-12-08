@@ -1,5 +1,5 @@
 test_that("LogHandler writes formatted entries to a file", {
-  path <- tempfile(fileext = ".log")
+  path <- withr::local_tempfile(fileext = ".log")
   h <- LogHandler$new("log-h", path = path)
   e <- wolf_entry(name = "n", message = "one", type = "info")
   h$process(e)
@@ -7,18 +7,17 @@ test_that("LogHandler writes formatted entries to a file", {
   expect_length(lines, 1L)
   expect_match(lines[[1]], "[info] (n) one", fixed = TRUE)
   expect_length(h$entries, 1L)
-  invisible(file.remove(path))
 })
 
 test_that("LogHandler format argument is validated", {
   expect_error(
-    LogHandler$new("bad", path = tempfile(), format = "xml"),
+    LogHandler$new("bad", path = withr::local_tempfile(), format = "xml"),
     class = "fuj::match_arg_error"
   )
 })
 
 test_that("FileHandler overwrites an existing file by default", {
-  path <- tempfile(fileext = ".log")
+  path <- withr::local_tempfile(fileext = ".log")
   writeLines("stale", path)
   h <- FileHandler$new("ow", path = path)
   expect_false(file.exists(path))
@@ -26,15 +25,14 @@ test_that("FileHandler overwrites an existing file by default", {
 })
 
 test_that("FileHandler keeps an existing file when overwrite = FALSE", {
-  path <- tempfile(fileext = ".log")
+  path <- withr::local_tempfile(fileext = ".log")
   writeLines("keep", path)
   FileHandler$new("keep", path = path, overwrite = FALSE)
   expect_identical(readLines(path), "keep")
-  invisible(file.remove(path))
 })
 
 test_that("FileHandler cleanup removes the file on close", {
-  path <- tempfile(fileext = ".log")
+  path <- withr::local_tempfile(fileext = ".log")
   h <- FileHandler$new("clean", path = path, cleanup = TRUE)
   h$process(wolf_entry(name = "n", message = "m", type = "info"))
   expect_true(file.exists(path))
@@ -43,7 +41,7 @@ test_that("FileHandler cleanup removes the file on close", {
 })
 
 test_that("delayed handlers queue entries until closed", {
-  path <- tempfile(fileext = ".log")
+  path <- withr::local_tempfile(fileext = ".log")
   h <- LogHandler$new("delay", path = path, delay = TRUE)
   h$process(wolf_entry(name = "n", message = "a", type = "info"))
   h$process(wolf_entry(name = "n", message = "b", type = "info"))
@@ -52,11 +50,10 @@ test_that("delayed handlers queue entries until closed", {
   h$close()
   expect_length(readLines(path), 2L)
   expect_length(h$queued, 0L)
-  invisible(file.remove(path))
 })
 
 test_that("inactive handlers ignore entries", {
-  path <- tempfile(fileext = ".log")
+  path <- withr::local_tempfile(fileext = ".log")
   h <- LogHandler$new("off", path = path)
   h$active <- FALSE
   h$process(wolf_entry(name = "n", message = "x", type = "info"))
@@ -65,34 +62,32 @@ test_that("inactive handlers ignore entries", {
 })
 
 test_that("handler names are stored", {
-  h <- LogHandler$new("named", path = tempfile())
+  h <- LogHandler$new("named", path = withr::local_tempfile())
   expect_identical(h$name, "named")
 })
 
 test_that("TableHandler writes a header and one row per entry", {
-  path <- tempfile(fileext = ".txt")
+  path <- withr::local_tempfile(fileext = ".txt")
   h <- TableHandler$new("tbl", path = path)
   h$process(wolf_entry(name = "n", message = "one", type = "info"))
   h$process(wolf_entry(name = "n", message = "two", type = "warn"))
   lines <- readLines(path)
   expect_length(lines, 3L)
   expect_match(lines[[1]], "time type name message", fixed = TRUE)
-  invisible(file.remove(path))
 })
 
 test_that("CsvHandler writes comma-separated output readable by read()", {
-  path <- tempfile(fileext = ".csv")
+  path <- withr::local_tempfile(fileext = ".csv")
   h <- CsvHandler$new("csv", path = path)
   h$process(wolf_entry(name = "n", message = "hi, there", type = "info"))
   df <- h$read()
   expect_identical(nrow(df), 1L)
   expect_identical(df$message, "hi, there")
-  invisible(file.remove(path))
 })
 
 test_that("TsvHandler and Tsv2Handler use tab and pipe separators", {
-  p1 <- tempfile(fileext = ".tsv")
-  p2 <- tempfile(fileext = ".tsv2")
+  p1 <- withr::local_tempfile(fileext = ".tsv")
+  p2 <- withr::local_tempfile(fileext = ".tsv2")
   TsvHandler$new("tsv", path = p1)$process(
     wolf_entry(name = "n", message = "m", type = "info")
   )
@@ -101,7 +96,6 @@ test_that("TsvHandler and Tsv2Handler use tab and pipe separators", {
   )
   expect_match(readLines(p1)[[1]], "\t", fixed = TRUE)
   expect_match(readLines(p2)[[1]], "|", fixed = TRUE)
-  invisible(file.remove(c(p1, p2)))
 })
 
 test_that("modify_opts() rejects unknown options", {
@@ -110,7 +104,7 @@ test_that("modify_opts() rejects unknown options", {
 
 test_that("JsonlHandler writes one JSON object per line and reads them back", {
   skip_if_not_installed("jsonlite")
-  path <- tempfile(fileext = ".jsonl")
+  path <- withr::local_tempfile(fileext = ".jsonl")
   h <- JsonlHandler$new("jsonl", path = path)
   h$process(wolf_entry(name = "n", message = "a", type = "info"))
   h$process(wolf_entry(name = "n", message = "b", type = "error"))
@@ -118,27 +112,24 @@ test_that("JsonlHandler writes one JSON object per line and reads them back", {
   parsed <- h$read()
   expect_length(parsed, 2L)
   expect_identical(parsed[[2]]$type, "error")
-  invisible(file.remove(path))
 })
 
 test_that("JsonHandler saves all entries on close", {
   skip_if_not_installed("jsonlite")
-  path <- tempfile(fileext = ".json")
+  path <- withr::local_tempfile(fileext = ".json")
   h <- JsonHandler$new("json", path = path)
   h$process(wolf_entry(name = "n", message = "a", type = "info"))
   h$close()
   expect_true(file.exists(path))
-  invisible(file.remove(path))
 })
 
 test_that("DcfHandler writes and reads back a DCF record", {
-  path <- tempfile(fileext = ".dcf")
+  path <- withr::local_tempfile(fileext = ".dcf")
   h <- DcfHandler$new("dcf", path = path)
   h$process(wolf_entry(name = "n", message = "hello", type = "info"))
   m <- h$read()
   expect_true(is.matrix(m))
   expect_identical(unname(m[1, "message"]), "hello")
-  invisible(file.remove(path))
 })
 
 test_that("ConnectionHandler requires a connection", {
@@ -149,13 +140,12 @@ test_that("ConnectionHandler requires a connection", {
 })
 
 test_that("ConnectionHandler writes formatted entries to a connection", {
-  path <- tempfile()
+  path <- withr::local_tempfile()
   con <- file(path, open = "w")
   h <- ConnectionHandler$new("conn", connection = con)
   h$process(wolf_entry(name = "n", message = "to con", type = "info"))
   h$close()
   expect_match(readLines(path, warn = FALSE), "to con", fixed = TRUE)
-  invisible(file.remove(path))
 })
 
 test_that("StdoutHandler and StderrHandler bind to their streams", {
@@ -196,14 +186,13 @@ test_that("handlers cannot be set directly", {
 })
 
 test_that("levels filter which entries reach handlers", {
-  path <- tempfile(fileext = ".log")
+  path <- withr::local_tempfile(fileext = ".log")
   w <- wolf("filter", path = tempdir(), level = "warn", .default = FALSE)
   w$add_handler(LogHandler$new("f", path = path))
   w$info("skip me")
   w$warn("keep me")
   expect_length(readLines(path), 1L)
   expect_length(w$entries, 1L)
-  invisible(file.remove(path))
 })
 
 test_that("level = 'none' records nothing", {
