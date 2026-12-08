@@ -17,7 +17,11 @@ DuckDbHandler <- R6Class(
     connection = NULL,
     table = NULL,
     initialize = function(name, connection, table, ...) {
-      stopifnot(inherits(connection, "duckdb_connection"))
+      if (!inherits(connection, "duckdb_connection")) {
+        stop(fuj::class_error(
+          "'connection' must be a duckdb_connection object"
+        ))
+      }
       super$initialize(name, ...) # very highly recommended
       self$connection <- connection
       self$table <- table

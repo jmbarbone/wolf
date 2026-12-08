@@ -1,6 +1,6 @@
 # from mark::md5()
 md5 <- function(x) {
-  s <- serialize(x, NULL, xdr = TRUE)
+  s <- serialize(x, NULL, xdr = TRUE)[-(1:14)]
   if (getRversion() >= "4.5.0") {
     return(tools::md5sum(bytes = s))
   }

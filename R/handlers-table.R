@@ -54,9 +54,7 @@ TableHandler <- R6::R6Class(
     #'   file. This will append the `entries` as new rows
     #' @param entries A list of [wolf::wolf_entry()] objects
     bulk_writer = function(entries) {
-      entries <- lapply(entries, \(e) fuj::quick_df(as.list(e)))
-      entries <- Reduce(rbind, entries)
-      self$single_writer(entries)
+      self$single_writer(Reduce(rbind, lapply(entries, as.data.frame)))
     },
 
     #' @description Initializes the log file with column names
@@ -108,7 +106,13 @@ TableHandler <- R6::R6Class(
 modify_opts <- function(...) {
   new <- list(...)
   old <- TableHandler$private_fields$table_opts
-  stopifnot(names(new) %in% names(old))
+  bad <- setdiff(names(new), names(old))
+  if (length(bad) > 0) {
+    stop(fuj::value_error(
+      "Invalid table option(s): ",
+      fuj::collapse(bad, sep = ", ")
+    ))
+  }
   utils::modifyList(old, new)
 }
 

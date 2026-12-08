@@ -16,7 +16,9 @@ ConnectionHandler <- R6::R6Class(
     #' @param connection Connection to write to
     #' @param ... Additional arguments passed to `WolfHandler$initialize(...)`
     initialize = function(name, connection = file(), ...) {
-      stopifnot(inherits(connection, "connection"))
+      if (!inherits(connection, "connection")) {
+        stop(fuj::class_error("'connection' must be a connection object"))
+      }
       super$initialize(name, ...)
       self$connection <- connection
     },

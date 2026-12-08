@@ -1,0 +1,12 @@
+test_that("wolf() works", {
+  w <- wolf("test-wolf", .default = FALSE)
+  my_handler <- LogHandler$new("e1", path = tempfile(fileext = ".log"))
+  w$add_handler(my_handler)
+  # ensure that logging is written to the stdout()
+  w$add_handler(ConnectionHandler$new("e2"))
+  w$log(message("this"))
+  w$debug("debugging info")
+  expect_true(file.exists(my_handler$path))
+  expect_length(readLines(my_handler$path), 2)
+  invisible(file.remove(my_handler$path))
+})
