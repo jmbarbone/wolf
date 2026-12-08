@@ -14,8 +14,10 @@ License: MIT + file LICENSE
 Encoding: UTF-8
 LazyData: true
 Language: en-US
+Needs:
+    R (>= 4.3.0)
 Imports: 
-    cli,
+    cli (>= 3.6.6),
     fuj (>= 0.3.0),
     R6 (>= 2.6.1),
     utils
@@ -34,14 +36,14 @@ Collate:
     'wolf-package.R'
     'wolf.R'
 Suggests: 
-    DBI,
-    jsonlite,
-    knitr,
-    rmarkdown,
-    RSQLite,
+    DBI (>= 1.4.0),
+    jsonlite (>= 2.0.0),
+    knitr (>= 1.52),
+    rmarkdown (>= 2.32),
+    RSQLite (>= 3.53.3),
     testthat (>= 3.0.0),
-    withr,
-    yaml,
-    yaml12
+    withr (>= 3.0.3),
+    yaml (>= 2.3.12),
+    yaml12 (>= 0.2.0)
 VignetteBuilder: knitr
 Config/testthat/edition: 3
