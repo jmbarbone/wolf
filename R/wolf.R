@@ -101,10 +101,12 @@ Wolf <- R6::R6Class(
     #' @field global Are handlers active in [globalCallingHandlers()]
     global = local({
       function(value) {
-        stop(
-          "cannot set 'global' directly; use 'on()' or 'off()'",
-          call. = FALSE
-        )
+        if (!missing(value)) {
+          stop(
+            "cannot set 'global' directly; use 'on()' or 'off()'",
+            call. = FALSE
+          )
+        }
 
         private$global_
       }
@@ -186,24 +188,15 @@ Wolf <- R6::R6Class(
     #' @param frame The parent frame
     log = function(expr, frame = parent.frame()) {
       time <- Sys.time()
+      env <- parent.frame()
       expr <- substitute(expr)
-      withRestarts(
-        invokeRestart(
-          "implement_wolf_handlers",
-          tryCatch(
-            eval.parent(expr),
-            condition = function(cnd) {
-              cnd$call <- NULL
-              list(
-                condition = cnd,
-                frame = frame,
-                time = time,
-                expr = expr
-              )
-            }
+      withCallingHandlers(
+        eval(expr, env),
+        condition = function(cnd) {
+          private$impl_handlers(
+            list(condition = cnd, frame = frame, time = time, expr = expr)
           )
-        ),
-        implement_wolf_handlers = private$impl_handlers
+        }
       )
     },
 
@@ -255,11 +248,11 @@ Wolf <- R6::R6Class(
     #' @description Remove a handler by name
     #' @param name Name of the handler to remove.
     remove_handler = function(name) {
-      m <- match(name, names(self$handlers))
-      if (is.na(name)) {
+      m <- match(name, names(private$handlers_))
+      if (is.na(m)) {
         stop("no handler with that name")
       }
-      self$handlers <- self$handlers[-m]
+      private$handlers_ <- private$handlers_[-m]
       invisible(self)
     },
 
@@ -340,11 +333,10 @@ Wolf <- R6::R6Class(
     },
 
     append_handlers = function(new) {
-      # silently removes duplicate handlers
-      private$handlers_ <- c(new, private$handlers_)
-      dupes <- duplicated(names(private$handlers_), fromLast = TRUE)
-      private$handlers_ <- private$handlers_[
-        !duplicated(names(private$handlers_), fromLast = TRUE)
+      # silently removes duplicate handlers, keeping the most recent
+      combined <- c(private$handlers_, new)
+      private$handlers_ <- combined[
+        !duplicated(names(combined), fromLast = TRUE)
       ]
     },
 

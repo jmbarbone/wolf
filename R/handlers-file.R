@@ -35,6 +35,7 @@ FileHandler <- R6::R6Class(
       if (private$overwrite && file.exists(self$path)) {
         file.remove(self$path)
       }
+      self$init_writer()
     },
 
     #' @description Writes a single [wolf::wolf_entry()] object to the log file.

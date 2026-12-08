@@ -29,9 +29,9 @@ TableHandler <- R6::R6Class(
       table_opts = list(),
       ...
     ) {
-      super$initialize(name, path, ...)
-      # TODO make safer
+      # set options before super$initialize(), which writes the header
       private$table_opts <- modifyList(private$table_opts, table_opts)
+      super$initialize(name, path, ...)
     },
 
     #' @description Writes a single [wolf::wolf_entry()] object to the log file.
@@ -59,9 +59,11 @@ TableHandler <- R6::R6Class(
 
     #' @description Initializes the log file with column names
     init_writer = function() {
-      writeLines(
+      cat(
         fuj::collapse(names(wolf_entry()), sep = private$table_opts$sep),
-        self$path
+        "\n",
+        sep = "",
+        file = self$path
       )
     },
 

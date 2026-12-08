@@ -59,7 +59,6 @@ WolfHandler <- R6::R6Class(
       self$name <- name
       self$delay <- delay
       private$validate()
-      self$init_writer()
       self
     },
 
@@ -134,7 +133,9 @@ WolfHandler <- R6::R6Class(
     #' @description Calls the private `$finalize()` method
     close = function() {
       self$delay <- FALSE
-      private$write_delayed()
+      if (self$active) {
+        private$write_delayed()
+      }
       private$finalize()
     }
   ),
