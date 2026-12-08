@@ -50,6 +50,7 @@ test_that("wolf_entry() stores the expression", {
   expect_identical(format(e$expr), "x")
 })
 
+# nolint next: line_length_linter.
 test_that("format.wolf_entry() partial method includes time, type, name, message", {
   t <- as.POSIXct("2026-01-02 03:04:05", tz = "UTC")
   e <- wolf_entry(name = "nm", message = "msg", time = t, type = "warn")

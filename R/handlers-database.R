@@ -44,7 +44,8 @@ DbiHandler <- R6::R6Class(
       DBI::dbWriteTable(self$connection, self$table, df, append = TRUE)
     },
 
-    #' @description Writes multiple [wolf::wolf_entry()] objects to the database.
+    #' @description Writes multiple [wolf::wolf_entry()] objects to the
+    #'   database.
     #' @param entries A list of [wolf::wolf_entry()] objects
     bulk_writer = function(entries) {
       df <- do.call(rbind, lapply(entries, as.data.frame))
@@ -63,6 +64,7 @@ DbiHandler <- R6::R6Class(
 
 # TODO this could be added to the class or something, and maybe passed into
 # some function?  This is probably good as a default for now
+# nolint next: object_length_linter.
 dbi_generic_create_table_template <- "
 CREATE TABLE IF NOT EXISTS %s (
   time TIMESTAMP,

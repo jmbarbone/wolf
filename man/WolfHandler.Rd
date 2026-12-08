@@ -16,6 +16,9 @@ Base [R6::R6Class()] for all handlers.
     \item{\code{delay}}{Whether entries should be written immediately or not.
 For intrusive writing processes, delaying can be more effficient.  This
 can be toggled on/off during processing as needed}
+
+    \item{\code{bulk}}{Whether delayed entries are flushed with `$bulk_writer()`
+(`TRUE`) or one at a time with `$single_writer()` (`FALSE`, default)}
   }
   \if{html}{\out{</div>}}
 }
@@ -51,7 +54,7 @@ been written}
   Initialized object
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{WolfHandler$new(name, ...)}
+    \preformatted{WolfHandler$new(name, ..., delay = FALSE, bulk = FALSE)}
     \if{html}{\out{</div>}}
   }
   \subsection{Arguments}{
@@ -59,6 +62,8 @@ been written}
     \describe{
       \item{\code{name}}{name identifier}
       \item{\code{...}}{Additional arguments (not used)}
+      \item{\code{delay}}{Whether entries should be written immediately or not.}
+      \item{\code{bulk}}{Whether delayed entries are flushed with `$bulk_writer()`.}
     }
     \if{html}{\out{</div>}}
   }

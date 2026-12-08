@@ -15,13 +15,13 @@
 #'
 #' @export
 wolf_entry <- function(
-  name = NULL, # character()
-  message = NULL, # character()
+  name = NULL, #> character()
+  message = NULL, #> character()
   time = Sys.time(),
   type = c("debug", "info", "warn", "error"),
   frame = parent.frame(),
-  expr = NULL, # expression()
-  condition = NULL # character()
+  expr = NULL, #> expression()
+  condition = NULL #> character()
 ) {
   type <- fuj::match_arg(type)
   x <- list(
