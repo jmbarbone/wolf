@@ -212,12 +212,6 @@ test_that("off() sets global to FALSE", {
   expect_false(w$global)
 })
 
-test_that("off() sets global to FALSE", {
-  w <- wolf("off2", path = tempdir(), .default = FALSE)
-  w$off()
-  expect_false(w$global)
-})
-
 test_that("log() records messages as info entries", {
   w <- wolf("logexpr", path = tempdir(), .default = FALSE)
   res <- suppressMessages(w$log({
