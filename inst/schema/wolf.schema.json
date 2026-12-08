@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jmbarbone/wolf/inst/schema/wolf.schema.json",
+  "title": "wolf configuration",
+  "description": "Configuration for wolf::use_wolf(), stored in a .wolf file.",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Logger name."
+    },
+    "path": {
+      "type": "string",
+      "description": "Log directory; relative paths resolve from the .wolf file."
+    },
+    "level": {
+      "type": "string",
+      "enum": [
+        "debug",
+        "info",
+        "warn",
+        "error",
+        "none"
+      ],
+      "description": "Logging level."
+    },
+    "default": {
+      "type": "boolean",
+      "description": "Whether to add the default log handler."
+    },
+    "handlers": {
+      "type": "array",
+      "description": "Additional handlers.",
+      "items": {
+        "anyOf": [
+          {
+            "type": "string",
+            "enum": [
+              "stdout",
+              "stderr",
+              "log",
+              "csv",
+              "csv2",
+              "tsv",
+              "tsv2",
+              "dcf",
+              "json",
+              "jsonl",
+              "yaml",
+              "yaml12"
+            ]
+          },
+          {
+            "type": "object",
+            "description": "A handler with arguments passed to its constructor.",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "stdout",
+                  "stderr",
+                  "log",
+                  "csv",
+                  "csv2",
+                  "tsv",
+                  "tsv2",
+                  "dcf",
+                  "json",
+                  "jsonl",
+                  "yaml",
+                  "yaml12"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "description": "Handler name."
+              },
+              "path": {
+                "type": "string",
+                "description": "File path for the handler."
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": true
+          }
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}

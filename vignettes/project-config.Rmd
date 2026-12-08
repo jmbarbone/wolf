@@ -1,0 +1,130 @@
+---
+title: "project-config"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{project-config}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(wolf)
+```
+
+`use_wolf()` configures a default logger from a `.wolf` file in a project
+directory. This vignette uses a temporary directory so it runs without leaving
+files behind.
+
+## The `.wolf` file
+
+`.wolf` is a YAML file.  Every key is optional.
+
+```yaml
+name: myproject
+path: logs
+level: info
+default: true
+handlers:
+  - stdout
+  - name: run
+    type: log
+    path: run.log
+```
+
+* `name`: logger name; defaults to the directory's basename.
+* `path`: directory for log files; relative paths resolve from the `.wolf` file.
+* `level`: one of `"debug"`, `"info"`, `"warn"`, `"error"`, or `"none"`.
+* `default`: whether to add the default log file handler. Defaults to `true`.
+* `handlers`: additional handlers, given as a type name or a mapping with
+  `type` and optional `name` and constructor arguments.
+
+```{r}
+#| label: write-config
+proj <- tempfile("myproject")
+dir.create(proj)
+writeLines(
+  c(
+    "name: myproject",
+    "path: logs",
+    "level: info",
+    "handlers:",
+    "  - stdout",
+    "  - name: run",
+    "    type: log",
+    "    path: run.log"
+  ),
+  file.path(proj, ".wolf")
+)
+```
+
+## Using the default logger
+
+```{r}
+#| label: use
+use_wolf(proj)
+```
+
+`use_wolf()` prints a setup report with one line per location it checked. Each
+line has an action and a reason:
+
+* `added`: created by this call
+* `exists`: already present and left unchanged
+* `replaced`: an existing log handler file that was overwritten
+* `updated`: an existing `settings.json` that was modified
+* `planned`: a log file that is created on the first log entry
+* `skipped`: not checked, with the reason
+
+Here the `.wolf` file already exists and the `.vscode` directory is absent.
+
+`default_wolf()` returns the logger set by the most recent `use_wolf()` call.
+
+```{r}
+#| label: default
+default_wolf()$name
+default_wolf()$level
+default_wolf()$info("pipeline started")
+default_wolf()$debug("not recorded: below the 'info' level")
+```
+
+## Creating a default configuration
+
+If a directory has no `.wolf` file, `use_wolf()` writes a default one and
+reports every step, including a `.vscode` directory when one is present.
+
+```{r}
+#| label: new-project
+fresh <- tempfile("fresh")
+dir.create(fresh)
+dir.create(file.path(fresh, ".vscode"))
+use_wolf(fresh)
+```
+
+The `.vscode/settings.json` file is created with the schema entry, so editors
+validate `.wolf` files.
+
+## Logging from a package
+
+Functions in a package can use `default_wolf()` at run time, so they log to
+whichever project configured the logger.
+
+```{r}
+#| label: package-fn
+run_job <- function(n) {
+  default_wolf()$info(sprintf("processing %d rows", n))
+  invisible(n)
+}
+run_job(10)
+```
+
+## Editor support
+
+If the project contains a `.vscode` directory, `use_wolf()` adds the wolf JSON
+schema to `.vscode/settings.json` (reported as `added`, or `updated` if the file
+existed), so `.wolf` files get completion and validation.

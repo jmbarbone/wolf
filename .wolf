@@ -1,0 +1,6 @@
+name: wolf
+path: "."
+level: debug
+default: true
+handlers: 
+  - log

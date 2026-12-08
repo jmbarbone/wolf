@@ -38,7 +38,6 @@ Simple insert you logging message into the method.
 
 The `"stdout"` handler ensures that all log messages are printed to the console.
 
-
 ```{r}
 #| label: setup
 library(wolf)
@@ -62,6 +61,66 @@ hello <- function() {
 w$log(hello())
 # NOTE: try() doesn't signal a condition
 try(w$log(df$column))
+```
+
+## Project configuration with `.wolf`
+
+`use_wolf()` builds a logger from a `.wolf` YAML file in a project directory
+and stores it as the default logger, which `default_wolf()` returns.
+
+```{r}
+#| label: wolf-file
+proj <- tempfile("myproject")
+dir.create(proj)
+writeLines(
+  c(
+    "name: myproject",
+    "path: logs",
+    "level: info",
+    "handlers:",
+    "  - stdout",
+    "  - name: run",
+    "    type: log",
+    "    path: run.log"
+  ),
+  file.path(proj, ".wolf")
+)
+```
+
+Calling `use_wolf()` in that directory creates the logger, and `default_wolf()`
+returns it from anywhere in the session. It prints a setup report with one line
+per location it checked: `added`, `exists`, `replaced`, `updated`, `planned`
+(a log file created on the first entry), or `skipped`, each with a reason.
+
+```{r}
+#| label: use-wolf
+use_wolf(proj)
+default_wolf()$name
+default_wolf()$level
+
+default_wolf()$info("Logged with the default logger")
+default_wolf()$debug("Below the 'info' level, so not recorded")
+```
+
+Packages can call `default_wolf()` at run time to log to the project's logger.
+
+If no `.wolf` file exists, `use_wolf()` writes a default one and reports it as
+`added`.
+
+```{r}
+#| label: default-wolf
+empty <- tempfile("emptyproject")
+dir.create(empty)
+use_wolf(empty)
+```
+
+```{r}
+#| label: package-use
+run_job <- function() {
+  default_wolf()$info("job started")
+  invisible(TRUE)
+}
+run_job()
 ```
 
 ## Other logging packages
