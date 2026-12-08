@@ -142,6 +142,14 @@ Wolf <- R6::R6Class(
       self$name <- name
       self$path <- path
       self$level <- level
+      if (.default) {
+        self$add_handler(
+          default = LogHandler$new(
+            "default",
+            path = file.path(path, sprintf(".wolf-%s.log", name))
+          )
+        )
+      }
       self
     },
 

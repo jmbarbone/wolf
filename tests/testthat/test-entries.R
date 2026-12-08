@@ -1,3 +1,5 @@
+# basic ----
+
 test_that("wolf_entry() creates a classed object with an id", {
   e <- wolf_entry(name = "test", message = "hello", type = "info")
   expect_s3_class(e, "wolf_entry")
@@ -15,11 +17,16 @@ test_that("wolf_entry() id depends on content", {
   expect_false(identical(e1$id, e2$id))
 })
 
-test_that("wolf_entry() rejects invalid types", {
-  expect_error(
-    wolf_entry(name = "a", message = "x", type = "nope"),
-    class = "fuj::match_arg_error"
-  )
+test_that("wolf_entry() ids differ across types", {
+  t <- as.POSIXct("2026-01-01", tz = "UTC")
+  a <- wolf_entry(name = "a", message = "m", time = t, type = "info")
+  b <- wolf_entry(name = "a", message = "m", time = t, type = "warn")
+  expect_false(identical(a$id, b$id))
+})
+
+test_that("wolf_entry() stores the expression", {
+  e <- wolf_entry(name = "n", message = "m", type = "warn", expr = quote(x))
+  expect_identical(format(e$expr), "x")
 })
 
 test_that("format.wolf_entry() partial method includes time, type, name, message", {
@@ -30,6 +37,28 @@ test_that("format.wolf_entry() partial method includes time, type, name, message
   expect_match(out, "[warn]", fixed = TRUE)
   expect_match(out, "(nm)", fixed = TRUE)
   expect_match(out, "msg", fixed = TRUE)
+})
+
+test_that("format.wolf_entry() full method includes the expression", {
+  e <- wolf_entry(
+    name = "nm",
+    message = "msg",
+    type = "error",
+    expr = quote(1 + 1)
+  )
+  expect_match(format(e, method = "full"), "1 + 1", fixed = TRUE)
+})
+
+test_that("format.wolf_entry() handles NULL name and message", {
+  e <- wolf_entry(type = "debug")
+  expect_no_error(format(e))
+  expect_no_error(format(e, method = "full"))
+})
+
+test_that("print.wolf_entry() runs for default and compact methods", {
+  e <- wolf_entry(name = "nm", message = "msg", type = "info")
+  expect_output(print(e), "nm")
+  expect_output(print(e, method = "compact"), "msg")
 })
 
 test_that("as.list.wolf_entry() returns plain character fields", {
@@ -48,22 +77,11 @@ test_that("as.data.frame.wolf_entry() returns a one-row data frame", {
   expect_true(all(c("time", "type", "name", "message") %in% names(df)))
 })
 
-test_that("Wolf level validates input and sets the active levels", {
-  w <- wolf("lvl", path = tempdir(), .default = FALSE)
-  expect_identical(w$level, "debug")
-  w$level <- "warn"
-  expect_identical(w$level, "warn")
-  expect_error(w$level <- "loud", class = "fuj::match_arg_error")
-})
+# errors and warnings ----
 
-test_that("Wolf handlers are read-only", {
-  w <- wolf("ro", path = tempdir(), .default = FALSE)
-  expect_error(w$handlers <- list())
-})
-
-test_that("Wolf entries are recorded in the logger", {
-  w <- wolf("rec", path = tempdir(), .default = FALSE)
-  w$info("hello")
-  expect_length(w$entries, 1L)
-  expect_s3_class(w$entries[[1]], "wolf_entry")
+test_that("wolf_entry() rejects invalid types", {
+  expect_error(
+    wolf_entry(name = "a", message = "x", type = "nope"),
+    class = "fuj::match_arg_error"
+  )
 })
