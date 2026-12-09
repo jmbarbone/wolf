@@ -15,7 +15,7 @@ internal <- NULL
 internal_handler <- NULL
 
 .onLoad <- function(libname, pkgname) {
-  options(op.wolf[names(op.wolf) %notin% names(options())])
+  options(op.wolf[!names(op.wolf) %in% names(options())])
   if (!getOption("wolf..internal.logger", FALSE)) {
     return(invisible())
   }
