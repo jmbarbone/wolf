@@ -13,6 +13,7 @@ test_that("LogHandler writes formatted entries to a file", {
 
 test_that("FileHandler overwrites an existing file by default", {
   path <- withr::local_tempfile(fileext = ".log")
+  path <- normalizePath(path, "/", mustWork = FALSE)
   writeLines("stale", path)
   h <- FileHandler$new("ow", path = path)
   expect_false(file.exists(path))
